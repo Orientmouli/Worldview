@@ -37,9 +37,14 @@ export function SaveButton({
   }
 
   return (
-    <Button variant={saved ? "accent" : "outline"} size="sm" onClick={toggle} disabled={loading}>
-      <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
-      {saved ? "Saved" : "Save"}
-    </Button>
+    <div className="flex flex-col items-end gap-1">
+      <Button variant={saved ? "accent" : "outline"} size="sm" onClick={toggle} disabled={loading}>
+        <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
+        {saved ? "Saved" : "Save"}
+      </Button>
+      {clusterId && !saved && (
+        <p className="text-xs text-muted">💌 Save to get notified when this updates.</p>
+      )}
+    </div>
   );
 }

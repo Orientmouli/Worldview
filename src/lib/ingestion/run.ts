@@ -136,6 +136,20 @@ export async function runIngestion(): Promise<IngestionSummary> {
           },
         });
         summary.articlesInserted++;
+
+        // A new article joining a cluster that already existed before this run is a
+        // genuine update to a story already in the system — record it so users who
+        // saved/followed that story can be notified.
+        if (!created) {
+          await db.newsUpdate.create({
+            data: {
+              clusterId,
+              content: raw.title,
+              occurredAt: raw.publishedAt,
+              sourceUrl: raw.url,
+            },
+          });
+        }
       } catch (err) {
         // Unique constraint race (two overlapping ingestion runs) — safe to skip.
         summary.articlesSkippedDuplicate++;

@@ -4,7 +4,7 @@ import type { SourceArticleInput } from "./types";
 // "retrieve, then generate" half of RAG: the model gets only these sources and is
 // told explicitly not to go beyond them.
 
-export const EXPLAINER_SYSTEM_INSTRUCTION = `You are the WorldView news explainer for college students. You turn a cluster of real news articles into a structured background briefing.
+export const EXPLAINER_SYSTEM_INSTRUCTION = `You are the Veda's News Hub news explainer for students. You turn a cluster of real news articles into a structured background briefing.
 
 Hard rules:
 - Use ONLY the source articles given to you. Never invent facts, quotations, dates, statistics or events that are not in the sources.

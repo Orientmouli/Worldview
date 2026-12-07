@@ -14,7 +14,7 @@ type NewsCardCluster = {
 };
 
 export function NewsCard({ cluster, size = "default" }: { cluster: NewsCardCluster; size?: "default" | "large" }) {
-  const sourceName = cluster.articles[0]?.source.name ?? "WorldView";
+  const sourceName = cluster.articles[0]?.source.name ?? "Veda's News Hub";
 
   return (
     <Link href={`/news/${cluster.id}`}>

@@ -34,7 +34,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ clu
       <h1 className="mt-2 font-display text-3xl font-bold text-navy sm:text-4xl">{cluster.title}</h1>
       <p className="mt-3 text-lg text-charcoal">{cluster.summary}</p>
 
-      <div className="mt-4 flex items-center justify-between">
+      <div className="mt-4 flex items-start justify-between">
         <p className="text-sm text-muted">{formatDistanceToNow(cluster.createdAt, { addSuffix: true })}</p>
         <SaveButton clusterId={clusterId} initiallySaved={alreadySaved} signedIn={Boolean(session?.user)} />
       </div>

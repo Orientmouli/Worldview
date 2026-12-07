@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf8f4;
+  --background: #fff5fa;
   --surface: #ffffff;
-  --foreground: #1c2430;
-  --muted: #5b6475;
-  --border: #e7e2d8;
+  --foreground: #3a1f47;
+  --muted: #9a7ea8;
+  --border: #fbdcec;
 
-  --navy: #0f1c33;
-  --navy-light: #1d3157;
-  --charcoal: #2a2e35;
-  --accent: #9c2b2b;
-  --accent-light: #c0484833;
+  --navy: #d6256e;
+  --navy-light: #ef4d93;
+  --charcoal: #7a4a8a;
+  --accent: #a855f7;
+  --accent-light: #f472b633;
 
-  --font-display: var(--font-source-serif);
-  --font-sans: var(--font-inter);
+  --font-display: var(--font-fredoka);
+  --font-sans: var(--font-quicksand);
 }
 
 .dark {
-  --background: #0b1220;
-  --surface: #10192b;
-  --foreground: #e9e6de;
-  --muted: #9aa3b5;
-  --border: #1f2a40;
+  --background: #220f2e;
+  --surface: #331a44;
+  --foreground: #fbe8f5;
+  --muted: #d2a9df;
+  --border: #4a2a5c;
 
-  --navy: #e9e6de;
-  --navy-light: #c7cdda;
-  --charcoal: #d8d4cb;
-  --accent: #e07a7a;
-  --accent-light: #9c2b2b33;
+  --navy: #ff8fc7;
+  --navy-light: #ffb3d9;
+  --charcoal: #e3bdee;
+  --accent: #d6a1ff;
+  --accent-light: #d6a1ff33;
 }
 
 @theme inline {
