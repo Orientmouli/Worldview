@@ -4,6 +4,7 @@ import { SEED_SOURCES } from "./sources";
 import { fetchRssFeed } from "./rss";
 import { fetchGdeltArticles } from "./gdelt";
 import { classifyCategory, classifyRegion } from "./categorize";
+import { matchCountryCodes } from "@/lib/countries";
 import {
   CLUSTER_SIMILARITY_THRESHOLD,
   CLUSTER_TIME_WINDOW_HOURS,
@@ -40,19 +41,27 @@ async function ensureSources() {
 async function findOrCreateCluster(
   article: RawArticle,
   category: string,
-  region: ReturnType<typeof classifyRegion>
+  region: ReturnType<typeof classifyRegion>,
+  countryCodes: string[]
 ) {
   const windowStart = new Date(Date.now() - CLUSTER_TIME_WINDOW_HOURS * 60 * 60 * 1000);
 
   const candidates = await db.newsCluster.findMany({
     where: { category, region, createdAt: { gte: windowStart } },
-    select: { id: true, title: true },
+    select: { id: true, title: true, countryCodes: true },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
 
   for (const candidate of candidates) {
     if (titleSimilarity(candidate.title, article.title) >= CLUSTER_SIMILARITY_THRESHOLD) {
+      // A later article in the same cluster can mention countries the first
+      // one didn't (e.g. a follow-up naming the mediating country) — merge
+      // rather than overwrite.
+      const merged = [...new Set([...candidate.countryCodes, ...countryCodes])];
+      if (merged.length > candidate.countryCodes.length) {
+        await db.newsCluster.update({ where: { id: candidate.id }, data: { countryCodes: merged } });
+      }
       return { id: candidate.id, created: false };
     }
   }
@@ -70,6 +79,7 @@ async function findOrCreateCluster(
       heroImageUrl: article.imageUrl,
       eventDate: article.publishedAt,
       isBreaking,
+      countryCodes,
     },
     select: { id: true },
   });
@@ -118,8 +128,9 @@ export async function runIngestion(): Promise<IngestionSummary> {
       const classifyText = `${raw.title} ${raw.summary}`;
       const category = classifyCategory(classifyText);
       const region = classifyRegion(classifyText);
+      const countryCodes = matchCountryCodes(classifyText);
 
-      const { id: clusterId, created } = await findOrCreateCluster(raw, category, region);
+      const { id: clusterId, created } = await findOrCreateCluster(raw, category, region, countryCodes);
       if (created) summary.clustersCreated++;
 
       try {

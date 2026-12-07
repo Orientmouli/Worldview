@@ -10,6 +10,7 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 const navLinks = [
   { href: "/", label: "Dashboard" },
   { href: "/news", label: "World News" },
+  { href: "/explorer", label: "World Explorer" },
   { href: "/history", label: "History Archive" },
   { href: "/quiz", label: "Daily Quiz" },
   { href: "/audio", label: "Audio" },

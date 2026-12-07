@@ -12,6 +12,7 @@ export function SiteFooter() {
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
           <Link href="/" className="hover:text-accent">Dashboard</Link>
           <Link href="/news" className="hover:text-accent">World News</Link>
+          <Link href="/explorer" className="hover:text-accent">World Explorer</Link>
           <Link href="/history" className="hover:text-accent">History Archive</Link>
           <Link href="/audio" className="hover:text-accent">Audio</Link>
           <Link href="/video" className="hover:text-accent">Video</Link>

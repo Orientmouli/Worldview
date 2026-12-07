@@ -63,6 +63,41 @@ export async function getDailyBriefing(take = 10) {
   });
 }
 
+// Which countries currently have news, for the Stage 5 world map. countryCodes is a
+// Postgres text array, so the "which codes appear and how often" aggregation happens
+// in JS rather than via a SQL groupBy (not worth a raw query at this data volume).
+export async function getCountriesWithNews(since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)) {
+  const clusters = await db.newsCluster.findMany({
+    where: { countryCodes: { isEmpty: false }, createdAt: { gte: since } },
+    select: { countryCodes: true, id: true, isBreaking: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const byCode = new Map<string, { code: string; count: number; latestClusterId: string; hasBreaking: boolean }>();
+  for (const c of clusters) {
+    for (const code of c.countryCodes) {
+      const existing = byCode.get(code);
+      if (existing) {
+        existing.count++;
+        existing.hasBreaking ||= c.isBreaking;
+      } else {
+        byCode.set(code, { code, count: 1, latestClusterId: c.id, hasBreaking: c.isBreaking });
+      }
+    }
+  }
+
+  return [...byCode.values()];
+}
+
+export async function getNewsForCountry(code: string, take = 20) {
+  return db.newsCluster.findMany({
+    where: { countryCodes: { has: code } },
+    orderBy: { createdAt: "desc" },
+    take,
+    include: { articles: { include: { source: true }, take: 1, orderBy: { publishedAt: "desc" } } },
+  });
+}
+
 export async function getContinueLearning(userId: string) {
   return db.readingHistory.findMany({
     where: { userId },

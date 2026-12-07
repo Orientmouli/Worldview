@@ -1,6 +1,8 @@
-// WorldView — Stage 1-4 schema (foundation/auth, news+dashboard, explainer engine, historical archive).
-// Country/Organisation profile detail, Quiz/LearningProgress models are added when Stages 5-7 are built,
-// so this file doesn't carry unused tables ahead of the features that need them.
+// WorldView — Stage 1-4 schema (foundation/auth, news+dashboard, explainer engine, historical archive),
+// plus streaks/badges/push/daily-quiz (built ahead of schedule, outside the stage order below) and the
+// start of Stage 5 (NewsCluster.countryCodes, backing the world map + country profile pages).
+// Organisation profile detail and LearningProgress are added when Stages 6-7 are built, so this file
+// doesn't carry unused tables ahead of the features that need them.
 
 generator client {
   provider = "prisma-client-js"
@@ -129,6 +131,12 @@ model NewsCluster {
   isBreaking  Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  // ISO 3166-1 alpha-2 codes, tagged at ingestion time via keyword matching
+  // (src/lib/countries.ts) against the Natural Earth country list — same
+  // free heuristic approach as classifyRegion/classifyCategory. Backs the
+  // Stage 5 world map (which countries currently have news) and country
+  // profile pages (which news mentions this country).
+  countryCodes String[] @default([])
 
   articles    NewsArticle[]
   topics      ArticleTopic[]

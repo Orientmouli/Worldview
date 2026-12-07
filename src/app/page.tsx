@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import {
   getBreakingNews,
   getContinueLearning,
+  getCountriesWithNews,
   getDailyBriefing,
   getHeroStory,
   getRegionalNews,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/dashboard";
 import { NewsCard } from "@/components/news/news-card";
 import { EmptyState } from "@/components/empty-state";
+import { WorldMap } from "@/components/map/world-map";
 import Image from "next/image";
 
 const REGION_LABELS: Record<string, string> = {
@@ -33,6 +35,7 @@ export default async function DashboardPage() {
   const trending = await getTrendingCategories();
   const briefing = await getDailyBriefing();
   const continueLearning = session?.user?.id ? await getContinueLearning(session.user.id) : [];
+  const countriesWithNews = await getCountriesWithNews();
 
   if (!hero) {
     return (
@@ -103,6 +106,22 @@ export default async function DashboardPage() {
           {topStories.map((c) => (
             <NewsCard key={c.id} cluster={c} />
           ))}
+        </div>
+      </section>
+
+      {/* World map */}
+      <section className="mt-10">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-2xl font-bold text-navy">🌍 Where in the World</h2>
+          <Link href="/explorer" className="text-sm text-accent hover:underline">
+            Open World Explorer
+          </Link>
+        </div>
+        <p className="mt-1 text-sm text-muted">
+          Countries with current news are highlighted — tap to open the full explorer.
+        </p>
+        <div className="mt-4">
+          <WorldMap countriesWithNews={countriesWithNews} variant="compact" />
         </div>
       </section>
 
