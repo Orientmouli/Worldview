@@ -31,6 +31,10 @@ model User {
   savedTopics     SavedTopic[]
   readingHistory  ReadingHistory[]
   notes           UserNote[]
+  stats           UserStats?
+  badges          UserBadge[]
+  pushSubscriptions PushSubscription[]
+  quizAttempts    QuizAttempt[]
 }
 
 model Account {
@@ -129,7 +133,7 @@ model NewsCluster {
   articles    NewsArticle[]
   topics      ArticleTopic[]
   updates     NewsUpdate[]
-  explanation NewsExplanation?
+  explanations NewsExplanation[]
   savedBy     SavedArticle[]
   readBy      ReadingHistory[]
 
@@ -196,7 +200,10 @@ model NewsUpdate {
 
 model NewsExplanation {
   id          String   @id @default(cuid())
-  clusterId   String   @unique
+  clusterId   String
+  // "simple" | "standard" | "deep" — cached separately per reading-level so each is
+  // generated once, same free-tier-friendly caching strategy as the base explainer.
+  readingLevel String  @default("standard")
   sections    Json     // { latestDevelopment, understandingSubject, historicalBackground, countriesInvolved, importantPersonalities, previousDevelopments, whatHappensNext, keyTerminology }
   modelProvider String // "gemini" | "anthropic" | "openai" — whichever AI_PROVIDER generated this cached copy
   modelName     String
@@ -204,6 +211,8 @@ model NewsExplanation {
 
   cluster    NewsCluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
   citations  Citation[]
+
+  @@unique([clusterId, readingLevel])
 }
 
 enum CitationType {
@@ -338,4 +347,72 @@ model UserNote {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, targetType, targetId])
+}
+
+// ---------- Streaks, badges, push notifications, daily quiz ----------
+
+model UserStats {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  currentStreak         Int       @default(0)
+  longestStreak         Int       @default(0)
+  lastActiveDate        DateTime? // UTC-midnight "day" marker, used only to compute streaks
+  totalReads            Int       @default(0)
+  totalAudioListens     Int       @default(0)
+  totalVideoWatches     Int       @default(0)
+  totalQuizzesCompleted Int       @default(0)
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  // Matches a code in the hardcoded catalog in src/lib/badges.ts — no DB table of
+  // badge definitions needed since the catalog doesn't change per-user.
+  badgeCode String
+  earnedAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeCode])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model DailyQuiz {
+  id            String   @id @default(cuid())
+  quizDate      DateTime @unique // UTC-midnight date key — one quiz generated and cached per day
+  questions     Json     // [{ question, options: string[4], correctIndex, explanation }]
+  modelProvider String
+  modelName     String
+  generatedAt   DateTime @default(now())
+
+  attempts QuizAttempt[]
+}
+
+model QuizAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  quizId      String
+  score       Int
+  total       Int
+  completedAt DateTime @default(now())
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz DailyQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, quizId])
 }

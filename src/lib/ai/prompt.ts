@@ -1,4 +1,4 @@
-import type { SourceArticleInput } from "./types";
+import type { QuizStoryInput, ReadingLevel, SourceArticleInput } from "./types";
 
 // Shared system instruction + source formatting for every provider — this is the
 // "retrieve, then generate" half of RAG: the model gets only these sources and is
@@ -24,13 +24,29 @@ export function formatSourcesForPrompt(articles: SourceArticleInput[]): string {
     .join("\n\n");
 }
 
-export function buildExplainerUserPrompt(clusterTitle: string, articles: SourceArticleInput[]): string {
+// Appended to the base system instruction to retarget tone/depth per reading level,
+// without needing a separate instruction (and separate maintenance burden) per level.
+const READING_LEVEL_INSTRUCTION: Record<ReadingLevel, string> = {
+  simple: `\n\nReading level: SIMPLE. Write every section in short sentences and everyday words, as if explaining to a curious 12-year-old with zero background. Avoid jargon entirely — if a technical term is unavoidable, explain it immediately in parentheses. Keep each section to 2-4 short sentences.`,
+  standard: "",
+  deep: `\n\nReading level: DEEP DIVE. Write for a reader who already has the standard explainer and wants more: more precise detail, more named actors and dates, more nuance on competing interpretations where the sources support it. Still use ONLY the given sources for facts — go deeper on what's there, don't invent what isn't.`,
+};
+
+export function buildExplainerUserPrompt(
+  clusterTitle: string,
+  articles: SourceArticleInput[],
+  readingLevel: ReadingLevel = "standard"
+): string {
   return `Story: ${clusterTitle}
 
 Source articles (this is the ENTIRE evidence base — do not use outside knowledge for facts):
 ${formatSourcesForPrompt(articles)}
 
-Produce the structured explainer now.`;
+Produce the structured explainer now.${READING_LEVEL_INSTRUCTION[readingLevel]}`;
+}
+
+export function explainerSystemInstructionFor(readingLevel: ReadingLevel): string {
+  return EXPLAINER_SYSTEM_INSTRUCTION + READING_LEVEL_INSTRUCTION[readingLevel];
 }
 
 // Used by the Audio tab's voice Q&A: the listener asks a spoken follow-up while a
@@ -50,4 +66,24 @@ Summary: ${storySummary}
 Listener's question: ${question}
 
 Answer the question now, following the rules.`;
+}
+
+// Used by the daily current-affairs quiz (dashboard "did you know" feature).
+export const QUIZ_SYSTEM_INSTRUCTION = `You write a short, fun daily current-affairs quiz for students, based ONLY on the day's top news stories given to you.
+
+Hard rules:
+- Every question and its correct answer must be verifiable from the given stories. Never invent facts.
+- Write exactly 4 answer options per question, only one of which is correct.
+- Keep questions light and quick to answer — testing "did you catch this story," not trivia minutiae.
+- Each explanation is 1 short sentence confirming the correct answer using the story.
+- Vary which story each question is about when multiple stories are given.`;
+
+export function buildQuizUserPrompt(stories: QuizStoryInput[], count: number): string {
+  const list = stories
+    .map((s, i) => `[Story ${i + 1}] ${s.title}\n${s.summary}`)
+    .join("\n\n");
+  return `Today's top stories:
+${list}
+
+Write exactly ${count} quiz questions now, following the rules.`;
 }

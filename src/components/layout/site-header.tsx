@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/", label: "Dashboard" },
   { href: "/news", label: "World News" },
   { href: "/history", label: "History Archive" },
+  { href: "/quiz", label: "Daily Quiz" },
   { href: "/audio", label: "Audio" },
   { href: "/video", label: "Video" },
 ];

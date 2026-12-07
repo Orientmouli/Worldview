@@ -1,10 +1,20 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import type { AIProvider, ExplainerResult, QAStoryContext, SourceArticleInput } from "../types";
+import type {
+  AIProvider,
+  ExplainerResult,
+  QAStoryContext,
+  QuizQuestion,
+  QuizStoryInput,
+  ReadingLevel,
+  SourceArticleInput,
+} from "../types";
 import {
-  EXPLAINER_SYSTEM_INSTRUCTION,
   buildExplainerUserPrompt,
+  explainerSystemInstructionFor,
   QA_SYSTEM_INSTRUCTION,
   buildQAUserPrompt,
+  QUIZ_SYSTEM_INSTRUCTION,
+  buildQuizUserPrompt,
 } from "../prompt";
 
 // The "-latest" alias names (e.g. "gemini-flash-lite-latest") only resolve on the
@@ -69,6 +79,26 @@ const explainerResponseSchema = {
   required: ["sections", "citations"],
 };
 
+const quizResponseSchema = {
+  type: Type.OBJECT,
+  properties: {
+    questions: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          question: { type: Type.STRING },
+          options: { type: Type.ARRAY, items: { type: Type.STRING } },
+          correctIndex: { type: Type.INTEGER },
+          explanation: { type: Type.STRING },
+        },
+        required: ["question", "options", "correctIndex", "explanation"],
+      },
+    },
+  },
+  required: ["questions"],
+};
+
 export class GeminiProvider implements AIProvider {
   readonly name = "gemini";
   readonly model = MODEL;
@@ -80,13 +110,14 @@ export class GeminiProvider implements AIProvider {
 
   async generateExplainer(
     clusterTitle: string,
-    articles: SourceArticleInput[]
+    articles: SourceArticleInput[],
+    readingLevel: ReadingLevel = "standard"
   ): Promise<ExplainerResult> {
     const response = await this.client.models.generateContent({
       model: this.model,
-      contents: buildExplainerUserPrompt(clusterTitle, articles),
+      contents: buildExplainerUserPrompt(clusterTitle, articles, readingLevel),
       config: {
-        systemInstruction: EXPLAINER_SYSTEM_INSTRUCTION,
+        systemInstruction: explainerSystemInstructionFor(readingLevel),
         responseMimeType: "application/json",
         responseSchema: explainerResponseSchema,
       },
@@ -108,5 +139,22 @@ export class GeminiProvider implements AIProvider {
     const text = response.text;
     if (!text) throw new Error("Gemini returned an empty response for the Q&A request.");
     return text.trim();
+  }
+
+  async generateQuiz(stories: QuizStoryInput[], count = 5): Promise<QuizQuestion[]> {
+    const response = await this.client.models.generateContent({
+      model: this.model,
+      contents: buildQuizUserPrompt(stories, count),
+      config: {
+        systemInstruction: QUIZ_SYSTEM_INSTRUCTION,
+        responseMimeType: "application/json",
+        responseSchema: quizResponseSchema,
+      },
+    });
+
+    const text = response.text;
+    if (!text) throw new Error("Gemini returned an empty response for the quiz request.");
+    const parsed = JSON.parse(text) as { questions: QuizQuestion[] };
+    return parsed.questions;
   }
 }

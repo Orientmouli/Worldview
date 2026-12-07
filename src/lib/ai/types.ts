@@ -46,11 +46,34 @@ export type QAStoryContext = {
   summary: string;
 };
 
+// "simple" = plain-English, shorter, for a younger/first-time reader.
+// "standard" = the original college-student-level explainer (default).
+// "deep" = a longer, more technical dive for a reader who wants more depth.
+export type ReadingLevel = "simple" | "standard" | "deep";
+
+export type QuizQuestion = {
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  explanation: string;
+};
+
+export type QuizStoryInput = {
+  title: string;
+  summary: string;
+};
+
 export interface AIProvider {
   readonly name: string;
   readonly model: string;
-  generateExplainer(clusterTitle: string, articles: SourceArticleInput[]): Promise<ExplainerResult>;
+  generateExplainer(
+    clusterTitle: string,
+    articles: SourceArticleInput[],
+    readingLevel?: ReadingLevel
+  ): Promise<ExplainerResult>;
   // Spoken-style follow-up Q&A for the Audio tab's voice participation feature —
   // a short, conversational answer grounded only in the given story context.
   answerQuestion(question: string, story: QAStoryContext): Promise<string>;
+  // Daily current-affairs quiz generated from that day's top stories.
+  generateQuiz(stories: QuizStoryInput[], count?: number): Promise<QuizQuestion[]>;
 }

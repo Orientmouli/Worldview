@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Play, Pause, SkipBack, SkipForward, RotateCcw, Clapperboard } from "lucide-react";
 import { estimateSpeechSeconds } from "@/lib/speech-estimate";
+import { ShareButton } from "@/components/share-button";
+import { BadgeToast } from "@/components/badge-toast";
 
 type Slide = {
   id: string;
@@ -14,15 +16,32 @@ type Slide = {
   heroImageUrl: string | null;
 };
 
+type Badge = { code: string; name: string; description: string; emoji: string };
+
 export function VideoBriefingPlayer({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [finished, setFinished] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [newBadges, setNewBadges] = useState<Badge[]>([]);
 
   const [slideElapsed, setSlideElapsed] = useState(0);
   const [slideDuration, setSlideDuration] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hasPingedRef = useRef(false);
+
+  function pingWatched() {
+    if (hasPingedRef.current) return;
+    hasPingedRef.current = true;
+    fetch("/api/activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "watch_video" }),
+    })
+      .then((res) => res.json())
+      .then((data) => setNewBadges(data.newBadges ?? []))
+      .catch(() => {});
+  }
 
   useEffect(() => {
     setSpeechSupported(typeof window !== "undefined" && "speechSynthesis" in window);
@@ -57,6 +76,7 @@ export function VideoBriefingPlayer({ slides }: { slides: Slide[] }) {
       setSlideDuration(seconds);
       setSlideElapsed(0);
       setIsPlaying(true);
+      pingWatched();
       stopTimer();
       timerRef.current = setInterval(() => {
         setSlideElapsed((e) => {
@@ -74,6 +94,7 @@ export function VideoBriefingPlayer({ slides }: { slides: Slide[] }) {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.onstart = () => {
       setIsPlaying(true);
+      pingWatched();
       const seconds = estimateSpeechSeconds(text);
       setSlideDuration(seconds);
       setSlideElapsed(0);
@@ -125,6 +146,7 @@ export function VideoBriefingPlayer({ slides }: { slides: Slide[] }) {
 
   return (
     <div className="mt-8">
+      <BadgeToast badges={newBadges} />
       {!speechSupported && (
         <p className="mb-4 rounded-2xl bg-accent-light px-4 py-3 text-sm text-foreground">
           Your browser doesn&apos;t support narration — the briefing will still play through on
@@ -192,9 +214,19 @@ export function VideoBriefingPlayer({ slides }: { slides: Slide[] }) {
         </div>
 
         <div className="flex items-center justify-between p-4">
-          <p className="text-xs text-muted">
-            {index !== null ? `Story ${Math.min(index + 1, slides.length)} of ${slides.length}` : `${slides.length} stories today`}
-          </p>
+          <div className="flex items-center gap-2">
+            <p className="text-xs text-muted">
+              {index !== null ? `Story ${Math.min(index + 1, slides.length)} of ${slides.length}` : `${slides.length} stories today`}
+            </p>
+            {current && (
+              <ShareButton
+                title={current.title}
+                text={current.summary}
+                url={`/news/${current.id}`}
+                className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-xs font-medium text-muted hover:border-accent hover:text-accent"
+              />
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => skip(-1)}

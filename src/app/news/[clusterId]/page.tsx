@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { ExplainerPanel } from "@/components/news/explainer-panel";
 import { SaveButton } from "@/components/save-button";
 import { ReadingTracker } from "@/components/reading-tracker";
+import { ShareButton } from "@/components/share-button";
 
 export default async function NewsDetailPage({ params }: { params: Promise<{ clusterId: string }> }) {
   const { clusterId } = await params;
@@ -34,9 +35,12 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ clu
       <h1 className="mt-2 font-display text-3xl font-bold text-navy sm:text-4xl">{cluster.title}</h1>
       <p className="mt-3 text-lg text-charcoal">{cluster.summary}</p>
 
-      <div className="mt-4 flex items-start justify-between">
+      <div className="mt-4 flex items-start justify-between gap-3">
         <p className="text-sm text-muted">{formatDistanceToNow(cluster.createdAt, { addSuffix: true })}</p>
-        <SaveButton clusterId={clusterId} initiallySaved={alreadySaved} signedIn={Boolean(session?.user)} />
+        <div className="flex items-center gap-2">
+          <ShareButton title={cluster.title} text={cluster.summary} url={`/news/${clusterId}`} />
+          <SaveButton clusterId={clusterId} initiallySaved={alreadySaved} signedIn={Boolean(session?.user)} />
+        </div>
       </div>
 
       {cluster.heroImageUrl && (

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Play, Pause, SkipBack, SkipForward, Mic, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { estimateSpeechSeconds } from "@/lib/speech-estimate";
+import { ShareButton } from "@/components/share-button";
+import { BadgeToast } from "@/components/badge-toast";
 
 type Story = {
   id: string;
@@ -12,6 +14,8 @@ type Story = {
   category: string;
   region: string;
 };
+
+type Badge = { code: string; name: string; description: string; emoji: string };
 
 export function AudioPlayer({ stories }: { stories: Story[] }) {
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
@@ -24,9 +28,24 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
   const [listening, setListening] = useState(false);
   const [asking, setAsking] = useState(false);
   const [lastQA, setLastQA] = useState<{ question: string; answer: string } | null>(null);
+  const [newBadges, setNewBadges] = useState<Badge[]>([]);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const hasPingedRef = useRef(false);
+
+  function pingListened() {
+    if (hasPingedRef.current) return;
+    hasPingedRef.current = true;
+    fetch("/api/activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "listen_audio" }),
+    })
+      .then((res) => res.json())
+      .then((data) => setNewBadges(data.newBadges ?? []))
+      .catch(() => {});
+  }
 
   useEffect(() => {
     setSpeechSupported(typeof window !== "undefined" && "speechSynthesis" in window);
@@ -67,6 +86,7 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
     utterance.onstart = () => {
       setIsPlaying(true);
       startTimer(estimateSpeechSeconds(text));
+      pingListened();
     };
     utterance.onend = () => {
       stopTimer();
@@ -166,6 +186,7 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
 
   return (
     <div className="mt-8">
+      <BadgeToast badges={newBadges} />
       {!speechSupported && (
         <p className="mb-4 rounded-2xl bg-accent-light px-4 py-3 text-sm text-foreground">
           Your browser doesn&apos;t support read-aloud audio. Try Chrome or Edge for the full
@@ -177,7 +198,15 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
       <Card className="sticky top-20 z-10 p-4">
         {current ? (
           <>
-            <p className="line-clamp-1 font-display text-lg text-navy">{current.title}</p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="line-clamp-1 font-display text-lg text-navy">{current.title}</p>
+              <ShareButton
+                title={current.title}
+                text={current.summary}
+                url={`/news/${current.id}`}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-border px-3 py-1 text-xs font-medium text-charcoal hover:border-accent hover:text-accent"
+              />
+            </div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-border">
               <div
                 className="h-full rounded-full bg-accent transition-all"

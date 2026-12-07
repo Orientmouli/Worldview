@@ -1,15 +1,16 @@
 import { db } from "@/lib/db";
 import { getAIProvider } from "./index";
-import type { SourceArticleInput } from "./types";
+import type { ReadingLevel, SourceArticleInput } from "./types";
 
 /**
- * Returns the cached explainer for a story if one exists; otherwise generates it
- * once via the active AI provider and persists it, so a story is never
- * re-generated on every page view — only the first visitor "pays" for it.
+ * Returns the cached explainer for a story at the given reading level if one
+ * exists; otherwise generates it once via the active AI provider and persists
+ * it, so each (story, level) pair is never re-generated on every page view —
+ * only the first visitor at that level "pays" for it.
  */
-export async function getOrCreateExplanation(clusterId: string) {
+export async function getOrCreateExplanation(clusterId: string, readingLevel: ReadingLevel = "standard") {
   const existing = await db.newsExplanation.findUnique({
-    where: { clusterId },
+    where: { clusterId_readingLevel: { clusterId, readingLevel } },
     include: { citations: true },
   });
   if (existing) return existing;
@@ -33,11 +34,12 @@ export async function getOrCreateExplanation(clusterId: string) {
   }));
 
   const provider = getAIProvider();
-  const result = await provider.generateExplainer(cluster.title, sourceInputs);
+  const result = await provider.generateExplainer(cluster.title, sourceInputs, readingLevel);
 
   const created = await db.newsExplanation.create({
     data: {
       clusterId,
+      readingLevel,
       sections: result.sections,
       modelProvider: provider.name,
       modelName: provider.model,

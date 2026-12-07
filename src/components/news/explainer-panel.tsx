@@ -3,6 +3,14 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 
+type ReadingLevel = "simple" | "standard" | "deep";
+
+const LEVELS: { value: ReadingLevel; label: string; emoji: string }[] = [
+  { value: "simple", label: "Simple", emoji: "🌱" },
+  { value: "standard", label: "Standard", emoji: "📘" },
+  { value: "deep", label: "Deep dive", emoji: "🔬" },
+];
+
 type Sections = {
   latestDevelopment: string;
   understandingSubject: string;
@@ -37,6 +45,7 @@ const SECTION_ORDER: { key: keyof Sections; label: string }[] = [
 ];
 
 export function ExplainerPanel({ clusterId }: { clusterId: string }) {
+  const [level, setLevel] = useState<ReadingLevel>("standard");
   const [sections, setSections] = useState<Sections | null>(null);
   const [citations, setCitations] = useState<Citation[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -44,13 +53,15 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/explainer/${clusterId}`)
+    setLoading(true);
+    fetch(`/api/explainer/${clusterId}?level=${level}`)
       .then((res) => res.json())
       .then((data) => {
         if (!active) return;
         if (!data.ok) {
           setError(data.error ?? "Could not generate an explainer for this story.");
         } else {
+          setError(null);
           setSections(data.explanation.sections);
           setCitations(data.explanation.citations);
         }
@@ -60,26 +71,48 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
     return () => {
       active = false;
     };
-  }, [clusterId]);
+  }, [clusterId, level]);
+
+  const levelToggle = (
+    <div className="mb-6 inline-flex gap-1 rounded-full border-2 border-border bg-surface p-1">
+      {LEVELS.map((l) => (
+        <button
+          key={l.value}
+          onClick={() => setLevel(l.value)}
+          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+            level === l.value ? "bg-accent text-white" : "text-charcoal hover:bg-background"
+          }`}
+        >
+          {l.emoji} {l.label}
+        </button>
+      ))}
+    </div>
+  );
 
   if (loading) {
     return (
-      <div className="space-y-3 rounded-lg border border-border bg-surface p-6">
-        <div className="h-4 w-1/3 animate-pulse rounded bg-background" />
-        <div className="h-3 w-full animate-pulse rounded bg-background" />
-        <div className="h-3 w-5/6 animate-pulse rounded bg-background" />
-        <p className="pt-2 text-xs text-muted">Generating background briefing for this story…</p>
+      <div>
+        {levelToggle}
+        <div className="space-y-3 rounded-lg border border-border bg-surface p-6">
+          <div className="h-4 w-1/3 animate-pulse rounded bg-background" />
+          <div className="h-3 w-full animate-pulse rounded bg-background" />
+          <div className="h-3 w-5/6 animate-pulse rounded bg-background" />
+          <p className="pt-2 text-xs text-muted">Generating background briefing for this story…</p>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-accent/30 bg-accent-light p-4">
-        <AlertTriangle className="mt-0.5 h-5 w-5 text-accent" />
-        <div>
-          <p className="text-sm font-medium text-accent">Explainer unavailable</p>
-          <p className="text-sm text-charcoal">{error}</p>
+      <div>
+        {levelToggle}
+        <div className="flex items-start gap-3 rounded-lg border border-accent/30 bg-accent-light p-4">
+          <AlertTriangle className="mt-0.5 h-5 w-5 text-accent" />
+          <div>
+            <p className="text-sm font-medium text-accent">Explainer unavailable</p>
+            <p className="text-sm text-charcoal">{error}</p>
+          </div>
         </div>
       </div>
     );
@@ -89,6 +122,7 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
 
   return (
     <div className="space-y-8">
+      {levelToggle}
       {SECTION_ORDER.map(({ key, label }) => (
         <section key={key}>
           <h3 className="font-display text-xl font-bold text-navy">{label}</h3>

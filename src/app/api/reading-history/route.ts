@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { recordActivity } from "@/lib/activity";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -22,5 +23,11 @@ export async function POST(req: Request) {
     },
   });
 
-  return NextResponse.json({ ok: true });
+  const { stats, newBadges } = await recordActivity(session.user.id, "read");
+
+  return NextResponse.json({
+    ok: true,
+    streak: stats.currentStreak,
+    newBadges,
+  });
 }

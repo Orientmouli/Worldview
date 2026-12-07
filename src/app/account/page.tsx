@@ -2,12 +2,14 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { getUserAchievements } from "@/lib/activity";
+import { PushSubscribeToggle } from "@/components/push-subscribe-toggle";
 
 export default async function AccountPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const [savedArticles, savedTopics, history] = await Promise.all([
+  const [savedArticles, savedTopics, history, achievements] = await Promise.all([
     db.savedArticle.findMany({ where: { userId: session.user.id }, include: { cluster: true }, orderBy: { savedAt: "desc" } }),
     db.savedTopic.findMany({ where: { userId: session.user.id }, include: { topic: true }, orderBy: { savedAt: "desc" } }),
     db.readingHistory.findMany({
@@ -16,12 +18,54 @@ export default async function AccountPage() {
       orderBy: { readAt: "desc" },
       take: 20,
     }),
+    getUserAchievements(session.user.id),
   ]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl font-bold text-navy">Your account</h1>
       <p className="mt-1 text-sm text-muted">{session.user.email}</p>
+
+      <section className="mt-8 rounded-3xl border-2 border-border bg-surface p-5">
+        <div className="flex flex-wrap items-center gap-6">
+          <div>
+            <p className="text-3xl font-bold text-accent">🔥 {achievements.currentStreak}</p>
+            <p className="text-xs text-muted">day streak {achievements.longestStreak > achievements.currentStreak ? `(best: ${achievements.longestStreak})` : ""}</p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold text-navy">{achievements.totalReads}</p>
+            <p className="text-xs text-muted">stories read</p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold text-navy">{achievements.totalAudioListens}</p>
+            <p className="text-xs text-muted">podcasts listened</p>
+          </div>
+          <div>
+            <p className="text-3xl font-bold text-navy">{achievements.totalVideoWatches}</p>
+            <p className="text-xs text-muted">briefings watched</p>
+          </div>
+        </div>
+
+        <h2 className="mt-6 font-display text-lg font-bold text-navy">Badges</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {achievements.badges.map((b) => (
+            <div
+              key={b.code}
+              className={`rounded-2xl border-2 p-3 text-center ${
+                b.earned ? "border-accent bg-accent/5" : "border-border opacity-40"
+              }`}
+              title={b.description}
+            >
+              <p className="text-2xl">{b.emoji}</p>
+              <p className="mt-1 text-xs font-semibold text-navy">{b.name}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 border-t border-border pt-4">
+          <PushSubscribeToggle />
+        </div>
+      </section>
 
       <section className="mt-8">
         <h2 className="font-display text-xl font-bold text-navy">Saved news</h2>

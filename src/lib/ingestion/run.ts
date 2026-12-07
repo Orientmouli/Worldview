@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { notifyFollowersOfUpdate } from "@/lib/push";
 import { SEED_SOURCES } from "./sources";
 import { fetchRssFeed } from "./rss";
 import { fetchGdeltArticles } from "./gdelt";
@@ -149,6 +150,8 @@ export async function runIngestion(): Promise<IngestionSummary> {
               sourceUrl: raw.url,
             },
           });
+          // Best-effort — a push failure should never fail the ingestion run.
+          await notifyFollowersOfUpdate(clusterId, { content: raw.title }).catch(() => {});
         }
       } catch (err) {
         // Unique constraint race (two overlapping ingestion runs) — safe to skip.

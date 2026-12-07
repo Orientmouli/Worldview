@@ -1,10 +1,20 @@
 import OpenAI from "openai";
-import type { AIProvider, ExplainerResult, QAStoryContext, SourceArticleInput } from "../types";
+import type {
+  AIProvider,
+  ExplainerResult,
+  QAStoryContext,
+  QuizQuestion,
+  QuizStoryInput,
+  ReadingLevel,
+  SourceArticleInput,
+} from "../types";
 import {
-  EXPLAINER_SYSTEM_INSTRUCTION,
   buildExplainerUserPrompt,
+  explainerSystemInstructionFor,
   QA_SYSTEM_INSTRUCTION,
   buildQAUserPrompt,
+  QUIZ_SYSTEM_INSTRUCTION,
+  buildQuizUserPrompt,
 } from "../prompt";
 
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
@@ -20,14 +30,15 @@ export class OpenAIProvider implements AIProvider {
 
   async generateExplainer(
     clusterTitle: string,
-    articles: SourceArticleInput[]
+    articles: SourceArticleInput[],
+    readingLevel: ReadingLevel = "standard"
   ): Promise<ExplainerResult> {
     const completion = await this.client.chat.completions.create({
       model: this.model,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: EXPLAINER_SYSTEM_INSTRUCTION },
-        { role: "user", content: buildExplainerUserPrompt(clusterTitle, articles) },
+        { role: "system", content: explainerSystemInstructionFor(readingLevel) },
+        { role: "user", content: buildExplainerUserPrompt(clusterTitle, articles, readingLevel) },
       ],
     });
 
@@ -48,5 +59,21 @@ export class OpenAIProvider implements AIProvider {
     const text = completion.choices[0]?.message?.content;
     if (!text) throw new Error("OpenAI returned no content for the Q&A request.");
     return text.trim();
+  }
+
+  async generateQuiz(stories: QuizStoryInput[], count = 5): Promise<QuizQuestion[]> {
+    const completion = await this.client.chat.completions.create({
+      model: this.model,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: QUIZ_SYSTEM_INSTRUCTION },
+        { role: "user", content: buildQuizUserPrompt(stories, count) },
+      ],
+    });
+
+    const text = completion.choices[0]?.message?.content;
+    if (!text) throw new Error("OpenAI returned no content for the quiz request.");
+    const parsed = JSON.parse(text) as { questions: QuizQuestion[] };
+    return parsed.questions;
   }
 }
