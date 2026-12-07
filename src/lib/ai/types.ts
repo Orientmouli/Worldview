@@ -41,8 +41,16 @@ export type SourceArticleInput = {
   publishedAt: string;
 };
 
+export type QAStoryContext = {
+  title: string;
+  summary: string;
+};
+
 export interface AIProvider {
   readonly name: string;
   readonly model: string;
   generateExplainer(clusterTitle: string, articles: SourceArticleInput[]): Promise<ExplainerResult>;
+  // Spoken-style follow-up Q&A for the Audio tab's voice participation feature —
+  // a short, conversational answer grounded only in the given story context.
+  answerQuestion(question: string, story: QAStoryContext): Promise<string>;
 }

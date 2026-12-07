@@ -1,6 +1,11 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import type { AIProvider, ExplainerResult, SourceArticleInput } from "../types";
-import { EXPLAINER_SYSTEM_INSTRUCTION, buildExplainerUserPrompt } from "../prompt";
+import type { AIProvider, ExplainerResult, QAStoryContext, SourceArticleInput } from "../types";
+import {
+  EXPLAINER_SYSTEM_INSTRUCTION,
+  buildExplainerUserPrompt,
+  QA_SYSTEM_INSTRUCTION,
+  buildQAUserPrompt,
+} from "../prompt";
 
 // The "-latest" alias names (e.g. "gemini-flash-lite-latest") only resolve on the
 // v1beta API surface; the @google/genai SDK calls stable v1, where models must be
@@ -91,5 +96,17 @@ export class GeminiProvider implements AIProvider {
     if (!text) throw new Error("Gemini returned an empty response for the explainer request.");
 
     return JSON.parse(text) as ExplainerResult;
+  }
+
+  async answerQuestion(question: string, story: QAStoryContext): Promise<string> {
+    const response = await this.client.models.generateContent({
+      model: this.model,
+      contents: buildQAUserPrompt(question, story.title, story.summary),
+      config: { systemInstruction: QA_SYSTEM_INSTRUCTION },
+    });
+
+    const text = response.text;
+    if (!text) throw new Error("Gemini returned an empty response for the Q&A request.");
+    return text.trim();
   }
 }

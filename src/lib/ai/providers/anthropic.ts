@@ -1,6 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { AIProvider, ExplainerResult, SourceArticleInput } from "../types";
-import { EXPLAINER_SYSTEM_INSTRUCTION, buildExplainerUserPrompt } from "../prompt";
+import type { AIProvider, ExplainerResult, QAStoryContext, SourceArticleInput } from "../types";
+import {
+  EXPLAINER_SYSTEM_INSTRUCTION,
+  buildExplainerUserPrompt,
+  QA_SYSTEM_INSTRUCTION,
+  buildQAUserPrompt,
+} from "../prompt";
 
 // Cheap/fast tier — appropriate for a bulk explainer-generation job like this one.
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
@@ -35,5 +40,20 @@ export class AnthropicProvider implements AIProvider {
 
     const jsonText = block.text.trim().replace(/^```json\s*|\s*```$/g, "");
     return JSON.parse(jsonText) as ExplainerResult;
+  }
+
+  async answerQuestion(question: string, story: QAStoryContext): Promise<string> {
+    const message = await this.client.messages.create({
+      model: this.model,
+      max_tokens: 512,
+      system: QA_SYSTEM_INSTRUCTION,
+      messages: [{ role: "user", content: buildQAUserPrompt(question, story.title, story.summary) }],
+    });
+
+    const block = message.content.find((b) => b.type === "text");
+    if (!block || block.type !== "text") {
+      throw new Error("Anthropic returned no text content for the Q&A request.");
+    }
+    return block.text.trim();
   }
 }

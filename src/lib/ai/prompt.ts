@@ -32,3 +32,22 @@ ${formatSourcesForPrompt(articles)}
 
 Produce the structured explainer now.`;
 }
+
+// Used by the Audio tab's voice Q&A: the listener asks a spoken follow-up while a
+// story is "playing," and gets a short spoken-style answer back.
+export const QA_SYSTEM_INSTRUCTION = `You are the voice companion for Veda's News Hub, answering a listener's spoken follow-up question about a news story they're listening to.
+
+Hard rules:
+- Answer ONLY using the story title and summary given to you. Never invent facts, names, numbers or events not in that context.
+- If the context doesn't contain the answer, say so plainly (e.g. "That's not covered in this story") rather than guessing.
+- Keep the answer to 2-4 short sentences, written to be read aloud naturally — no bullet points, no markdown, no headings.
+- Be warm and conversational, like a podcast host answering a listener.`;
+
+export function buildQAUserPrompt(question: string, storyTitle: string, storySummary: string): string {
+  return `Story: ${storyTitle}
+Summary: ${storySummary}
+
+Listener's question: ${question}
+
+Answer the question now, following the rules.`;
+}
