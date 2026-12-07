@@ -1,0 +1,341 @@
+// WorldView — Stage 1-4 schema (foundation/auth, news+dashboard, explainer engine, historical archive).
+// Country/Organisation profile detail, Quiz/LearningProgress models are added when Stages 5-7 are built,
+// so this file doesn't carry unused tables ahead of the features that need them.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Auth (NextAuth-compatible shape; Credentials+JWT used now, Account table is ready for Google OAuth later) ----------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  profile         UserProfile?
+  savedArticles   SavedArticle[]
+  savedTopics     SavedTopic[]
+  readingHistory  ReadingHistory[]
+  notes           UserNote[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model UserProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  interests     String[] @default([])
+  dashboardConfig Json   @default("{}")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Live news ----------
+
+enum Region {
+  ASIA
+  EUROPE
+  NORTH_AMERICA
+  SOUTH_AMERICA
+  AFRICA
+  MIDDLE_EAST
+  OCEANIA
+  GLOBAL
+}
+
+enum SourceType {
+  RSS
+  GDELT
+  API
+}
+
+model NewsSource {
+  id            String     @id @default(cuid())
+  name          String     @unique
+  type          SourceType
+  feedUrl       String?
+  homepageUrl   String
+  licenseNote   String
+  isActive      Boolean    @default(true)
+  lastFetchedAt DateTime?
+  createdAt     DateTime   @default(now())
+
+  articles NewsArticle[]
+}
+
+// A cluster groups multiple sources' articles about the same real-world event/story.
+model NewsCluster {
+  id          String   @id @default(cuid())
+  title       String
+  summary     String
+  category    String
+  region      Region   @default(GLOBAL)
+  heroImageUrl String?
+  eventDate   DateTime?
+  isBreaking  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  articles    NewsArticle[]
+  topics      ArticleTopic[]
+  updates     NewsUpdate[]
+  explanation NewsExplanation?
+  savedBy     SavedArticle[]
+  readBy      ReadingHistory[]
+
+  @@index([region, category])
+  @@index([createdAt])
+}
+
+model NewsArticle {
+  id            String   @id @default(cuid())
+  title         String
+  summary       String
+  content       String?  // only populated when the source's license permits full text
+  url           String   @unique
+  imageUrl      String?
+  author        String?
+  publishedAt   DateTime
+  fetchedAt     DateTime @default(now())
+  dedupeHash    String   @unique // normalized-title+source hash, used to prevent duplicate ingestion
+
+  sourceId  String
+  clusterId String?
+
+  source  NewsSource   @relation(fields: [sourceId], references: [id])
+  cluster NewsCluster? @relation(fields: [clusterId], references: [id])
+
+  @@index([publishedAt])
+  @@index([clusterId])
+}
+
+model NewsTopic {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  clusters ArticleTopic[]
+}
+
+model ArticleTopic {
+  clusterId String
+  topicId   String
+
+  cluster NewsCluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  topic   NewsTopic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([clusterId, topicId])
+}
+
+model NewsUpdate {
+  id         String   @id @default(cuid())
+  clusterId  String
+  content    String
+  occurredAt DateTime
+  sourceUrl  String?
+  createdAt  DateTime @default(now())
+
+  cluster NewsCluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@index([clusterId, occurredAt])
+}
+
+// ---------- AI explainer engine (provider-agnostic, cached once per story) ----------
+
+model NewsExplanation {
+  id          String   @id @default(cuid())
+  clusterId   String   @unique
+  sections    Json     // { latestDevelopment, understandingSubject, historicalBackground, countriesInvolved, importantPersonalities, previousDevelopments, whatHappensNext, keyTerminology }
+  modelProvider String // "gemini" | "anthropic" | "openai" — whichever AI_PROVIDER generated this cached copy
+  modelName     String
+  generatedAt DateTime @default(now())
+
+  cluster    NewsCluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  citations  Citation[]
+}
+
+enum CitationType {
+  VERIFIED_FACT
+  OFFICIAL_STATEMENT
+  INDEPENDENT_REPORTING
+  DISPUTED_CLAIM
+  EXPERT_OPINION
+  AI_ANALYSIS
+}
+
+model Citation {
+  id            String       @id @default(cuid())
+  explanationId String
+  url           String?
+  title         String
+  sourceName    String
+  type          CitationType
+
+  explanation NewsExplanation @relation(fields: [explanationId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Historical archive ----------
+
+model HistoricalTopic {
+  id                      String   @id @default(cuid())
+  title                   String
+  slug                    String   @unique
+  category                String
+  summary                 String
+  introduction            String
+  historicalBackground    String
+  causes                  String
+  majorDevelopments       String
+  importantPersonalities  Json     @default("[]") // [{ name, role, note }]
+  countriesInvolved       Json     @default("[]") // [{ name, note }]
+  politicalEconomicConsequences String
+  presentDayRelevance     String
+  referencesFurtherReading Json    @default("[]") // [{ title, url }]
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  events        HistoricalEvent[]
+  savedBy       SavedTopic[]
+  readBy        ReadingHistory[]
+  relatedFrom   TopicRelationship[] @relation("FromTopic")
+  relatedTo     TopicRelationship[] @relation("ToTopic")
+
+  @@index([category])
+}
+
+model HistoricalEvent {
+  id          String   @id @default(cuid())
+  topicId     String
+  title       String
+  description String
+  eventDate   DateTime
+  order       Int      @default(0)
+
+  topic HistoricalTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, order])
+}
+
+model TopicRelationship {
+  id           String @id @default(cuid())
+  fromTopicId  String
+  toTopicId    String
+  relationType String @default("related")
+
+  fromTopic HistoricalTopic @relation("FromTopic", fields: [fromTopicId], references: [id], onDelete: Cascade)
+  toTopic   HistoricalTopic @relation("ToTopic", fields: [toTopicId], references: [id], onDelete: Cascade)
+
+  @@unique([fromTopicId, toTopicId])
+}
+
+// ---------- Personalization ----------
+
+model SavedArticle {
+  id        String   @id @default(cuid())
+  userId    String
+  clusterId String
+  savedAt   DateTime @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cluster NewsCluster @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clusterId])
+}
+
+model SavedTopic {
+  id      String   @id @default(cuid())
+  userId  String
+  topicId String
+  savedAt DateTime @default(now())
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic HistoricalTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+}
+
+enum ReadingContentType {
+  NEWS_CLUSTER
+  HISTORICAL_TOPIC
+}
+
+model ReadingHistory {
+  id          String             @id @default(cuid())
+  userId      String
+  contentType ReadingContentType
+  clusterId   String?
+  topicId     String?
+  readAt      DateTime           @default(now())
+
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cluster NewsCluster?     @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  topic   HistoricalTopic? @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  targetType String  // "news_cluster" | "historical_topic"
+  targetId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, targetType, targetId])
+}
