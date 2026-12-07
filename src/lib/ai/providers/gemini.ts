@@ -2,11 +2,12 @@ import { GoogleGenAI, Type } from "@google/genai";
 import type { AIProvider, ExplainerResult, SourceArticleInput } from "../types";
 import { EXPLAINER_SYSTEM_INSTRUCTION, buildExplainerUserPrompt } from "../prompt";
 
-// "gemini-flash-lite-latest" is a Google model *alias* that always resolves to the
-// current cheapest/fastest Flash-Lite model — the one the Gemini API free tier is
-// built around — so this stays correct as Google ships new model generations.
-// Override with GEMINI_MODEL if you want to pin an exact version.
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+// The "-latest" alias names (e.g. "gemini-flash-lite-latest") only resolve on the
+// v1beta API surface; the @google/genai SDK calls stable v1, where models must be
+// addressed by their real name. "gemini-3.5-flash-lite" is the current Flash-Lite
+// model — the free tier's cheapest/fastest tier — verified live against the API.
+// Override with GEMINI_MODEL to pin a different version as Google ships new ones.
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const explainerResponseSchema = {
   type: Type.OBJECT,
