@@ -15,7 +15,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "AF",
     "name": "Afghanistan",
-    "aliases": [],
+    "aliases": [
+      "Afghanistan",
+      "Afghan",
+      "Afghans"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 38041754
@@ -31,7 +35,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "DZ",
     "name": "Algeria",
-    "aliases": [],
+    "aliases": [
+      "Algeria",
+      "Algerian"
+    ],
     "continent": "Africa",
     "subregion": "Northern Africa",
     "popEst": 43053054
@@ -55,7 +62,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "AR",
     "name": "Argentina",
-    "aliases": [],
+    "aliases": [
+      "Argentina",
+      "Argentine",
+      "Argentinian"
+    ],
     "continent": "South America",
     "subregion": "South America",
     "popEst": 44938712
@@ -63,7 +74,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "AM",
     "name": "Armenia",
-    "aliases": [],
+    "aliases": [
+      "Armenia",
+      "Armenian"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 2957731
@@ -71,7 +85,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "AU",
     "name": "Australia",
-    "aliases": [],
+    "aliases": [
+      "Australia",
+      "Australian",
+      "Australians"
+    ],
     "continent": "Oceania",
     "subregion": "Australia and New Zealand",
     "popEst": 25364307
@@ -79,7 +97,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "AT",
     "name": "Austria",
-    "aliases": [],
+    "aliases": [
+      "Austria",
+      "Austrian"
+    ],
     "continent": "Europe",
     "subregion": "Western Europe",
     "popEst": 8877067
@@ -87,7 +108,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "AZ",
     "name": "Azerbaijan",
-    "aliases": [],
+    "aliases": [
+      "Azerbaijan",
+      "Azerbaijani"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 10023318
@@ -103,7 +127,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "BD",
     "name": "Bangladesh",
-    "aliases": [],
+    "aliases": [
+      "Bangladesh",
+      "Bangladeshi"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 163046161
@@ -111,7 +138,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "BY",
     "name": "Belarus",
-    "aliases": [],
+    "aliases": [
+      "Belarus",
+      "Belarusian"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 9466856
@@ -119,7 +149,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "BE",
     "name": "Belgium",
-    "aliases": [],
+    "aliases": [
+      "Belgium",
+      "Belgian"
+    ],
     "continent": "Europe",
     "subregion": "Western Europe",
     "popEst": 11484055
@@ -161,7 +194,8 @@ export const COUNTRIES: CountryEntry[] = [
     "name": "Bosnia and Herz.",
     "aliases": [
       "Bosnia",
-      "Bosnia and Herzegovina"
+      "Bosnia and Herzegovina",
+      "Bosnian"
     ],
     "continent": "Europe",
     "subregion": "Southern Europe",
@@ -178,7 +212,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "BR",
     "name": "Brazil",
-    "aliases": [],
+    "aliases": [
+      "Brazil",
+      "Brazilian",
+      "Brazilians"
+    ],
     "continent": "South America",
     "subregion": "South America",
     "popEst": 211049527
@@ -187,7 +225,8 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "BN",
     "name": "Brunei",
     "aliases": [
-      "Brunei"
+      "Brunei",
+      "Bruneian"
     ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
@@ -196,7 +235,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "BG",
     "name": "Bulgaria",
-    "aliases": [],
+    "aliases": [
+      "Bulgaria",
+      "Bulgarian"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 6975761
@@ -236,7 +278,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "CA",
     "name": "Canada",
-    "aliases": [],
+    "aliases": [
+      "Canada",
+      "Canadian",
+      "Canadians"
+    ],
     "continent": "North America",
     "subregion": "Northern America",
     "popEst": 37589262
@@ -260,7 +306,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "CL",
     "name": "Chile",
-    "aliases": [],
+    "aliases": [
+      "Chile",
+      "Chilean"
+    ],
     "continent": "South America",
     "subregion": "South America",
     "popEst": 18952038
@@ -268,7 +317,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "CN",
     "name": "China",
-    "aliases": [],
+    "aliases": [
+      "China",
+      "Chinese"
+    ],
     "continent": "Asia",
     "subregion": "Eastern Asia",
     "popEst": 1397715000
@@ -276,7 +328,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "CO",
     "name": "Colombia",
-    "aliases": [],
+    "aliases": [
+      "Colombia",
+      "Colombian"
+    ],
     "continent": "South America",
     "subregion": "South America",
     "popEst": 50339443
@@ -301,7 +356,8 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "CI",
     "name": "Côte d'Ivoire",
     "aliases": [
-      "Ivory Coast"
+      "Ivory Coast",
+      "Ivorian"
     ],
     "continent": "Africa",
     "subregion": "Western Africa",
@@ -310,7 +366,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "HR",
     "name": "Croatia",
-    "aliases": [],
+    "aliases": [
+      "Croatia",
+      "Croatian"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 4067500
@@ -318,7 +377,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "CU",
     "name": "Cuba",
-    "aliases": [],
+    "aliases": [
+      "Cuba",
+      "Cuban"
+    ],
     "continent": "North America",
     "subregion": "Caribbean",
     "popEst": 11333483
@@ -335,7 +397,8 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "CZ",
     "name": "Czechia",
     "aliases": [
-      "Czech Republic"
+      "Czech Republic",
+      "Czech"
     ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
@@ -347,7 +410,8 @@ export const COUNTRIES: CountryEntry[] = [
     "aliases": [
       "DR Congo",
       "Democratic Republic of Congo",
-      "DRC"
+      "DRC",
+      "Congolese"
     ],
     "continent": "Africa",
     "subregion": "Middle Africa",
@@ -356,7 +420,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "DK",
     "name": "Denmark",
-    "aliases": [],
+    "aliases": [
+      "Denmark",
+      "Danish",
+      "Dane"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 5818553
@@ -388,7 +456,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "EG",
     "name": "Egypt",
-    "aliases": [],
+    "aliases": [
+      "Egypt",
+      "Egyptian",
+      "Egyptians"
+    ],
     "continent": "Africa",
     "subregion": "Northern Africa",
     "popEst": 100388073
@@ -420,7 +492,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "EE",
     "name": "Estonia",
-    "aliases": [],
+    "aliases": [
+      "Estonia",
+      "Estonian"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 1326590
@@ -439,7 +514,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "ET",
     "name": "Ethiopia",
-    "aliases": [],
+    "aliases": [
+      "Ethiopia",
+      "Ethiopian"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 112078730
@@ -463,7 +541,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "FI",
     "name": "Finland",
-    "aliases": [],
+    "aliases": [
+      "Finland",
+      "Finnish",
+      "Finn"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 5520314
@@ -479,7 +561,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "FR",
     "name": "France",
-    "aliases": [],
+    "aliases": [
+      "France",
+      "French"
+    ],
     "continent": "Europe",
     "subregion": "Western Europe",
     "popEst": 67059887
@@ -503,7 +588,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "GE",
     "name": "Georgia",
-    "aliases": [],
+    "aliases": [
+      "Georgia",
+      "Georgian"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 3720382
@@ -511,7 +599,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "DE",
     "name": "Germany",
-    "aliases": [],
+    "aliases": [
+      "Germany",
+      "German",
+      "Germans"
+    ],
     "continent": "Europe",
     "subregion": "Western Europe",
     "popEst": 83132799
@@ -519,7 +611,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "GH",
     "name": "Ghana",
-    "aliases": [],
+    "aliases": [
+      "Ghana",
+      "Ghanaian"
+    ],
     "continent": "Africa",
     "subregion": "Western Africa",
     "popEst": 30417856
@@ -527,7 +622,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "GR",
     "name": "Greece",
-    "aliases": [],
+    "aliases": [
+      "Greece",
+      "Greek",
+      "Greeks"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 10716322
@@ -591,7 +690,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "HU",
     "name": "Hungary",
-    "aliases": [],
+    "aliases": [
+      "Hungary",
+      "Hungarian"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 9769949
@@ -607,7 +709,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "IN",
     "name": "India",
-    "aliases": [],
+    "aliases": [
+      "India",
+      "Indian",
+      "Indians"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 1366417754
@@ -615,7 +721,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "ID",
     "name": "Indonesia",
-    "aliases": [],
+    "aliases": [
+      "Indonesia",
+      "Indonesian"
+    ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
     "popEst": 270625568
@@ -623,7 +732,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "IR",
     "name": "Iran",
-    "aliases": [],
+    "aliases": [
+      "Iran",
+      "Iranian",
+      "Iranians"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 82913906
@@ -631,7 +744,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "IQ",
     "name": "Iraq",
-    "aliases": [],
+    "aliases": [
+      "Iraq",
+      "Iraqi",
+      "Iraqis"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 39309783
@@ -639,7 +756,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "IE",
     "name": "Ireland",
-    "aliases": [],
+    "aliases": [
+      "Ireland",
+      "Irish"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 4941444
@@ -647,7 +767,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "IL",
     "name": "Israel",
-    "aliases": [],
+    "aliases": [
+      "Israel",
+      "Israeli",
+      "Israelis"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 9053300
@@ -655,7 +779,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "IT",
     "name": "Italy",
-    "aliases": [],
+    "aliases": [
+      "Italy",
+      "Italian",
+      "Italians"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 60297396
@@ -671,7 +799,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "JP",
     "name": "Japan",
-    "aliases": [],
+    "aliases": [
+      "Japan",
+      "Japanese"
+    ],
     "continent": "Asia",
     "subregion": "Eastern Asia",
     "popEst": 126264931
@@ -679,7 +810,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "JO",
     "name": "Jordan",
-    "aliases": [],
+    "aliases": [
+      "Jordan",
+      "Jordanian"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 10101694
@@ -687,7 +821,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "KZ",
     "name": "Kazakhstan",
-    "aliases": [],
+    "aliases": [
+      "Kazakhstan",
+      "Kazakh"
+    ],
     "continent": "Asia",
     "subregion": "Central Asia",
     "popEst": 18513930
@@ -695,7 +832,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "KE",
     "name": "Kenya",
-    "aliases": [],
+    "aliases": [
+      "Kenya",
+      "Kenyan"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 52573973
@@ -711,7 +851,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "KW",
     "name": "Kuwait",
-    "aliases": [],
+    "aliases": [
+      "Kuwait",
+      "Kuwaiti"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 4207083
@@ -728,7 +871,8 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "LA",
     "name": "Laos",
     "aliases": [
-      "Laos"
+      "Laos",
+      "Laotian"
     ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
@@ -737,7 +881,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "LV",
     "name": "Latvia",
-    "aliases": [],
+    "aliases": [
+      "Latvia",
+      "Latvian"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 1912789
@@ -745,7 +892,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "LB",
     "name": "Lebanon",
-    "aliases": [],
+    "aliases": [
+      "Lebanon",
+      "Lebanese"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 6855713
@@ -769,7 +919,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "LY",
     "name": "Libya",
-    "aliases": [],
+    "aliases": [
+      "Libya",
+      "Libyan"
+    ],
     "continent": "Africa",
     "subregion": "Northern Africa",
     "popEst": 6777452
@@ -777,7 +930,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "LT",
     "name": "Lithuania",
-    "aliases": [],
+    "aliases": [
+      "Lithuania",
+      "Lithuanian"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 2786844
@@ -809,7 +965,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "MY",
     "name": "Malaysia",
-    "aliases": [],
+    "aliases": [
+      "Malaysia",
+      "Malaysian"
+    ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
     "popEst": 31949777
@@ -833,7 +992,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "MX",
     "name": "Mexico",
-    "aliases": [],
+    "aliases": [
+      "Mexico",
+      "Mexican",
+      "Mexicans"
+    ],
     "continent": "North America",
     "subregion": "Central America",
     "popEst": 127575529
@@ -849,7 +1012,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "MN",
     "name": "Mongolia",
-    "aliases": [],
+    "aliases": [
+      "Mongolia",
+      "Mongolian"
+    ],
     "continent": "Asia",
     "subregion": "Eastern Asia",
     "popEst": 3225167
@@ -865,7 +1031,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "MA",
     "name": "Morocco",
-    "aliases": [],
+    "aliases": [
+      "Morocco",
+      "Moroccan"
+    ],
     "continent": "Africa",
     "subregion": "Northern Africa",
     "popEst": 36471769
@@ -883,7 +1052,8 @@ export const COUNTRIES: CountryEntry[] = [
     "name": "Myanmar",
     "aliases": [
       "Myanmar",
-      "Burma"
+      "Burma",
+      "Burmese"
     ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
@@ -900,7 +1070,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "NP",
     "name": "Nepal",
-    "aliases": [],
+    "aliases": [
+      "Nepal",
+      "Nepali",
+      "Nepalese"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 28608710
@@ -908,7 +1082,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "NL",
     "name": "Netherlands",
-    "aliases": [],
+    "aliases": [
+      "Netherlands",
+      "Dutch"
+    ],
     "continent": "Europe",
     "subregion": "Western Europe",
     "popEst": 17332850
@@ -924,7 +1101,9 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "NZ",
     "name": "New Zealand",
-    "aliases": [],
+    "aliases": [
+      "New Zealand"
+    ],
     "continent": "Oceania",
     "subregion": "Australia and New Zealand",
     "popEst": 4917000
@@ -948,7 +1127,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "NG",
     "name": "Nigeria",
-    "aliases": [],
+    "aliases": [
+      "Nigeria",
+      "Nigerian",
+      "Nigerians"
+    ],
     "continent": "Africa",
     "subregion": "Western Africa",
     "popEst": 200963599
@@ -957,7 +1140,9 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "KP",
     "name": "North Korea",
     "aliases": [
-      "North Korea"
+      "North Korea",
+      "North Korean",
+      "North Koreans"
     ],
     "continent": "Asia",
     "subregion": "Eastern Asia",
@@ -967,7 +1152,8 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "MK",
     "name": "North Macedonia",
     "aliases": [
-      "North Macedonia"
+      "North Macedonia",
+      "Macedonian"
     ],
     "continent": "Europe",
     "subregion": "Southern Europe",
@@ -976,7 +1162,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "NO",
     "name": "Norway",
-    "aliases": [],
+    "aliases": [
+      "Norway",
+      "Norwegian"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 5347896
@@ -984,7 +1173,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "OM",
     "name": "Oman",
-    "aliases": [],
+    "aliases": [
+      "Oman",
+      "Omani"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 4974986
@@ -992,7 +1184,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "PK",
     "name": "Pakistan",
-    "aliases": [],
+    "aliases": [
+      "Pakistan",
+      "Pakistani",
+      "Pakistanis"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 216565318
@@ -1002,7 +1198,8 @@ export const COUNTRIES: CountryEntry[] = [
     "name": "Palestine",
     "aliases": [
       "Palestine",
-      "Palestinian"
+      "Palestinian",
+      "Palestinians"
     ],
     "continent": "Asia",
     "subregion": "Western Asia",
@@ -1035,7 +1232,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "PE",
     "name": "Peru",
-    "aliases": [],
+    "aliases": [
+      "Peru",
+      "Peruvian"
+    ],
     "continent": "South America",
     "subregion": "South America",
     "popEst": 32510453
@@ -1043,7 +1243,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "PH",
     "name": "Philippines",
-    "aliases": [],
+    "aliases": [
+      "Philippines",
+      "Filipino",
+      "Filipinos"
+    ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
     "popEst": 108116615
@@ -1051,7 +1255,12 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "PL",
     "name": "Poland",
-    "aliases": [],
+    "aliases": [
+      "Poland",
+      "Polish",
+      "Pole",
+      "Poles"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 37970874
@@ -1059,7 +1268,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "PT",
     "name": "Portugal",
-    "aliases": [],
+    "aliases": [
+      "Portugal",
+      "Portuguese"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 10269417
@@ -1075,7 +1287,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "QA",
     "name": "Qatar",
-    "aliases": [],
+    "aliases": [
+      "Qatar",
+      "Qatari"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 2832067
@@ -1083,7 +1298,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "RO",
     "name": "Romania",
-    "aliases": [],
+    "aliases": [
+      "Romania",
+      "Romanian"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 19356544
@@ -1092,7 +1310,9 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "RU",
     "name": "Russia",
     "aliases": [
-      "Russian Federation"
+      "Russian Federation",
+      "Russian",
+      "Russians"
     ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
@@ -1109,7 +1329,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SS",
     "name": "S. Sudan",
-    "aliases": [],
+    "aliases": [
+      "South Sudan",
+      "South Sudanese"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 11062113
@@ -1117,7 +1340,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SA",
     "name": "Saudi Arabia",
-    "aliases": [],
+    "aliases": [
+      "Saudi Arabia",
+      "Saudi",
+      "Saudis"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 34268528
@@ -1133,7 +1360,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "RS",
     "name": "Serbia",
-    "aliases": [],
+    "aliases": [
+      "Serbia",
+      "Serbian"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 6944975
@@ -1149,7 +1379,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SK",
     "name": "Slovakia",
-    "aliases": [],
+    "aliases": [
+      "Slovakia",
+      "Slovak"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 5454073
@@ -1157,7 +1390,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SI",
     "name": "Slovenia",
-    "aliases": [],
+    "aliases": [
+      "Slovenia",
+      "Slovenian",
+      "Slovene"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 2087946
@@ -1173,7 +1410,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SO",
     "name": "Somalia",
-    "aliases": [],
+    "aliases": [
+      "Somalia",
+      "Somali"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 10192317.3
@@ -1181,7 +1421,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "ZA",
     "name": "South Africa",
-    "aliases": [],
+    "aliases": [
+      "South Africa",
+      "South African"
+    ],
     "continent": "Africa",
     "subregion": "Southern Africa",
     "popEst": 58558270
@@ -1190,7 +1433,9 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "KR",
     "name": "South Korea",
     "aliases": [
-      "South Korea"
+      "South Korea",
+      "South Korean",
+      "South Koreans"
     ],
     "continent": "Asia",
     "subregion": "Eastern Asia",
@@ -1199,7 +1444,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "ES",
     "name": "Spain",
-    "aliases": [],
+    "aliases": [
+      "Spain",
+      "Spanish",
+      "Spaniard"
+    ],
     "continent": "Europe",
     "subregion": "Southern Europe",
     "popEst": 47076781
@@ -1207,7 +1456,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "LK",
     "name": "Sri Lanka",
-    "aliases": [],
+    "aliases": [
+      "Sri Lanka",
+      "Sri Lankan"
+    ],
     "continent": "Asia",
     "subregion": "Southern Asia",
     "popEst": 21803000
@@ -1215,7 +1467,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SD",
     "name": "Sudan",
-    "aliases": [],
+    "aliases": [
+      "Sudan",
+      "Sudanese"
+    ],
     "continent": "Africa",
     "subregion": "Northern Africa",
     "popEst": 42813238
@@ -1231,7 +1486,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "SE",
     "name": "Sweden",
-    "aliases": [],
+    "aliases": [
+      "Sweden",
+      "Swedish",
+      "Swede"
+    ],
     "continent": "Europe",
     "subregion": "Northern Europe",
     "popEst": 10285453
@@ -1239,7 +1498,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "CH",
     "name": "Switzerland",
-    "aliases": [],
+    "aliases": [
+      "Switzerland",
+      "Swiss"
+    ],
     "continent": "Europe",
     "subregion": "Western Europe",
     "popEst": 8574832
@@ -1248,7 +1510,9 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "SY",
     "name": "Syria",
     "aliases": [
-      "Syria"
+      "Syria",
+      "Syrian",
+      "Syrians"
     ],
     "continent": "Asia",
     "subregion": "Western Asia",
@@ -1273,7 +1537,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "TZ",
     "name": "Tanzania",
-    "aliases": [],
+    "aliases": [
+      "Tanzania",
+      "Tanzanian"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 58005463
@@ -1281,7 +1548,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "TH",
     "name": "Thailand",
-    "aliases": [],
+    "aliases": [
+      "Thailand",
+      "Thai"
+    ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
     "popEst": 69625582
@@ -1313,7 +1583,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "TN",
     "name": "Tunisia",
-    "aliases": [],
+    "aliases": [
+      "Tunisia",
+      "Tunisian"
+    ],
     "continent": "Africa",
     "subregion": "Northern Africa",
     "popEst": 11694719
@@ -1321,7 +1594,12 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "TR",
     "name": "Turkey",
-    "aliases": [],
+    "aliases": [
+      "Turkey",
+      "Turkish",
+      "Turk",
+      "Turks"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 83429615
@@ -1337,7 +1615,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "UG",
     "name": "Uganda",
-    "aliases": [],
+    "aliases": [
+      "Uganda",
+      "Ugandan"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 44269594
@@ -1345,7 +1626,11 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "UA",
     "name": "Ukraine",
-    "aliases": [],
+    "aliases": [
+      "Ukraine",
+      "Ukrainian",
+      "Ukrainians"
+    ],
     "continent": "Europe",
     "subregion": "Eastern Europe",
     "popEst": 44385155
@@ -1355,7 +1640,8 @@ export const COUNTRIES: CountryEntry[] = [
     "name": "United Arab Emirates",
     "aliases": [
       "UAE",
-      "United Arab Emirates"
+      "United Arab Emirates",
+      "Emirati"
     ],
     "continent": "Asia",
     "subregion": "Western Asia",
@@ -1368,7 +1654,10 @@ export const COUNTRIES: CountryEntry[] = [
       "United Kingdom",
       "UK",
       "U.K.",
-      "Britain"
+      "Britain",
+      "British",
+      "Briton",
+      "Britons"
     ],
     "continent": "Europe",
     "subregion": "Northern Europe",
@@ -1382,7 +1671,9 @@ export const COUNTRIES: CountryEntry[] = [
       "U.S.",
       "USA",
       "U.S.A.",
-      "America"
+      "America",
+      "American",
+      "Americans"
     ],
     "continent": "North America",
     "subregion": "Northern America",
@@ -1399,7 +1690,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "UZ",
     "name": "Uzbekistan",
-    "aliases": [],
+    "aliases": [
+      "Uzbekistan",
+      "Uzbek"
+    ],
     "continent": "Asia",
     "subregion": "Central Asia",
     "popEst": 33580650
@@ -1415,7 +1709,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "VE",
     "name": "Venezuela",
-    "aliases": [],
+    "aliases": [
+      "Venezuela",
+      "Venezuelan"
+    ],
     "continent": "South America",
     "subregion": "South America",
     "popEst": 28515829
@@ -1424,7 +1721,8 @@ export const COUNTRIES: CountryEntry[] = [
     "code": "VN",
     "name": "Vietnam",
     "aliases": [
-      "Vietnam"
+      "Vietnam",
+      "Vietnamese"
     ],
     "continent": "Asia",
     "subregion": "South-Eastern Asia",
@@ -1441,7 +1739,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "YE",
     "name": "Yemen",
-    "aliases": [],
+    "aliases": [
+      "Yemen",
+      "Yemeni"
+    ],
     "continent": "Asia",
     "subregion": "Western Asia",
     "popEst": 29161922
@@ -1457,7 +1758,10 @@ export const COUNTRIES: CountryEntry[] = [
   {
     "code": "ZW",
     "name": "Zimbabwe",
-    "aliases": [],
+    "aliases": [
+      "Zimbabwe",
+      "Zimbabwean"
+    ],
     "continent": "Africa",
     "subregion": "Eastern Africa",
     "popEst": 14645468

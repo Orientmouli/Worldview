@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import type {
   AIProvider,
   ExplainerResult,
+  QAHistoryTurn,
   QAStoryContext,
   QuizQuestion,
   QuizStoryInput,
@@ -11,6 +12,7 @@ import type {
 import {
   buildExplainerUserPrompt,
   explainerSystemInstructionFor,
+  EXPLAINER_JSON_SHAPE,
   QA_SYSTEM_INSTRUCTION,
   buildQAUserPrompt,
   QUIZ_SYSTEM_INSTRUCTION,
@@ -37,7 +39,7 @@ export class OpenAIProvider implements AIProvider {
       model: this.model,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: explainerSystemInstructionFor(readingLevel) },
+        { role: "system", content: explainerSystemInstructionFor(readingLevel) + EXPLAINER_JSON_SHAPE },
         { role: "user", content: buildExplainerUserPrompt(clusterTitle, articles, readingLevel) },
       ],
     });
@@ -47,12 +49,12 @@ export class OpenAIProvider implements AIProvider {
     return JSON.parse(text) as ExplainerResult;
   }
 
-  async answerQuestion(question: string, story: QAStoryContext): Promise<string> {
+  async answerQuestion(question: string, story: QAStoryContext, history?: QAHistoryTurn[]): Promise<string> {
     const completion = await this.client.chat.completions.create({
       model: this.model,
       messages: [
         { role: "system", content: QA_SYSTEM_INSTRUCTION },
-        { role: "user", content: buildQAUserPrompt(question, story.title, story.summary) },
+        { role: "user", content: buildQAUserPrompt(question, story.title, story.summary, story.details, history) },
       ],
     });
 

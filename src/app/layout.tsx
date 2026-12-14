@@ -5,6 +5,10 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { ThemePicker } from "@/components/theme-picker";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import { isThemeColorValue } from "@/lib/theme-colors";
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
@@ -29,16 +33,25 @@ export const viewport: Viewport = {
   themeColor: "#d6256e",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const session = await auth();
+  const profile = session?.user?.id
+    ? await db.userProfile.findUnique({ where: { userId: session.user.id }, select: { themeColor: true } })
+    : null;
+  const themeColor = isThemeColorValue(profile?.themeColor) ? profile.themeColor : "pink";
+  const needsThemeChoice = Boolean(session?.user?.id) && !isThemeColorValue(profile?.themeColor);
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
+      data-theme={themeColor}
       className={`${quicksand.variable} ${fredoka.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <ServiceWorkerRegister />
+          {needsThemeChoice && <ThemePicker mode="modal" />}
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />

@@ -31,6 +31,84 @@
   --accent-light: #d6a1ff33;
 }
 
+/* Per-user color themes, picked at sign-up/first-login and stored on UserProfile —
+   independent of the light/dark toggle above. "pink" is the default (root/.dark above
+   already are "pink"), so these only need to apply when a user picked something else. */
+[data-theme="ocean"] {
+  --background: #f0faff;
+  --surface: #ffffff;
+  --foreground: #0f2a3a;
+  --muted: #6b93a3;
+  --border: #d7eef7;
+  --navy: #0e7490;
+  --navy-light: #0ea5c7;
+  --charcoal: #155e75;
+  --accent: #06b6d4;
+  --accent-light: #06b6d433;
+}
+[data-theme="ocean"].dark {
+  --background: #0a1a22;
+  --surface: #0f2733;
+  --foreground: #e3f6fb;
+  --muted: #7fb3c4;
+  --border: #163a4a;
+  --navy: #67e8f9;
+  --navy-light: #a5f3fc;
+  --charcoal: #a7d8e8;
+  --accent: #22d3ee;
+  --accent-light: #22d3ee33;
+}
+
+[data-theme="sunset"] {
+  --background: #fff8f0;
+  --surface: #ffffff;
+  --foreground: #4a2515;
+  --muted: #b08060;
+  --border: #ffe3cc;
+  --navy: #ea580c;
+  --navy-light: #fb923c;
+  --charcoal: #9a3412;
+  --accent: #f59e0b;
+  --accent-light: #f59e0b33;
+}
+[data-theme="sunset"].dark {
+  --background: #2a1608;
+  --surface: #3d2211;
+  --foreground: #ffe9d6;
+  --muted: #d9a87e;
+  --border: #5c3620;
+  --navy: #fb923c;
+  --navy-light: #fdba74;
+  --charcoal: #fcd9b6;
+  --accent: #fbbf24;
+  --accent-light: #fbbf2433;
+}
+
+[data-theme="forest"] {
+  --background: #f3faf3;
+  --surface: #ffffff;
+  --foreground: #16321d;
+  --muted: #6f9b7a;
+  --border: #d8f0dc;
+  --navy: #15803d;
+  --navy-light: #22c55e;
+  --charcoal: #166534;
+  --accent: #65a30d;
+  --accent-light: #65a30d33;
+}
+[data-theme="forest"].dark {
+  --background: #0d1f12;
+  --surface: #15301c;
+  --foreground: #e3f7e7;
+  --muted: #8fc49b;
+  --border: #1f4a28;
+  --navy: #4ade80;
+  --navy-light: #86efac;
+  --charcoal: #bbf0c7;
+  --accent: #a3e635;
+  --accent-light: #a3e63533;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);

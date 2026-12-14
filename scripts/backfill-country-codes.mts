@@ -1,28 +1,30 @@
-// One-time backfill: tags existing NewsCluster rows (ingested before countryCodes
-// existed) using the same matchCountryCodes heuristic the ingestion pipeline now
-// runs on every new story, so the Stage 5 map has data without waiting for the
-// next scheduled ingestion run.
+// Backfill: (re-)tags NewsCluster rows using the current matchCountryCodes heuristic
+// (lib/countries.ts) — the same one the ingestion pipeline runs on every new story.
+// Re-run this any time the matcher's alias/demonym list grows, since it merges newly
+// matched codes into whatever a cluster already has rather than only filling blanks.
 import { db } from "../src/lib/db";
 import { matchCountryCodes } from "../src/lib/countries";
 
 async function main() {
   const clusters = await db.newsCluster.findMany({
-    where: { countryCodes: { isEmpty: true } },
-    select: { id: true, title: true, summary: true },
+    select: { id: true, title: true, summary: true, countryCodes: true },
   });
 
-  console.log(`Backfilling ${clusters.length} clusters...`);
-  let tagged = 0;
+  console.log(`Checking ${clusters.length} clusters...`);
+  let updated = 0;
+  let totalTagged = 0;
 
   for (const c of clusters) {
-    const codes = matchCountryCodes(`${c.title} ${c.summary}`);
-    if (codes.length > 0) {
-      await db.newsCluster.update({ where: { id: c.id }, data: { countryCodes: codes } });
-      tagged++;
+    const matched = matchCountryCodes(`${c.title} ${c.summary}`);
+    const merged = Array.from(new Set([...c.countryCodes, ...matched]));
+    if (merged.length > c.countryCodes.length) {
+      await db.newsCluster.update({ where: { id: c.id }, data: { countryCodes: merged } });
+      updated++;
     }
+    if (merged.length > 0) totalTagged++;
   }
 
-  console.log(`Tagged ${tagged}/${clusters.length} clusters with at least one country.`);
+  console.log(`Updated ${updated} clusters with new codes. ${totalTagged}/${clusters.length} now have at least one country tagged.`);
   await db.$disconnect();
 }
 

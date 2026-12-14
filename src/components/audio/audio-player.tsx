@@ -27,7 +27,7 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
   const [micSupported, setMicSupported] = useState(true);
   const [listening, setListening] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [lastQA, setLastQA] = useState<{ question: string; answer: string } | null>(null);
+  const [qaHistory, setQaHistory] = useState<{ question: string; answer: string }[]>([]);
   const [newBadges, setNewBadges] = useState<Badge[]>([]);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -99,7 +99,7 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
     };
 
     setCurrentIndex(index);
-    setLastQA(null);
+    setQaHistory([]);
     window.speechSynthesis.speak(utterance);
   }
 
@@ -157,22 +157,33 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
       if (!transcript) return;
       setListening(false);
       setAsking(true);
-      setLastQA({ question: transcript, answer: "" });
+      const turnIndex = qaHistory.length;
+      setQaHistory((prev) => [...prev, { question: transcript, answer: "" }]);
 
       try {
         const res = await fetch("/api/audio/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ clusterId: stories[currentIndex].id, question: transcript }),
+          body: JSON.stringify({
+            clusterId: stories[currentIndex].id,
+            question: transcript,
+            history: qaHistory,
+          }),
         });
         const data = await res.json();
         const answer = data.answer ?? "Sorry, I couldn't find an answer for that.";
-        setLastQA({ question: transcript, answer });
+        setQaHistory((prev) =>
+          prev.map((qa, i) => (i === turnIndex ? { question: transcript, answer } : qa))
+        );
 
         const utterance = new SpeechSynthesisUtterance(answer);
         window.speechSynthesis.speak(utterance);
       } catch {
-        setLastQA({ question: transcript, answer: "Sorry, something went wrong answering that." });
+        setQaHistory((prev) =>
+          prev.map((qa, i) =>
+            i === turnIndex ? { question: transcript, answer: "Sorry, something went wrong answering that." } : qa
+          )
+        );
       } finally {
         setAsking(false);
       }
@@ -260,12 +271,17 @@ export function AudioPlayer({ stories }: { stories: Story[] }) {
               </button>
             </div>
 
-            {lastQA && (
-              <div className="mt-4 rounded-2xl bg-background p-3 text-sm">
-                <p className="font-semibold text-navy">🎙️ You asked: {lastQA.question}</p>
-                <p className="mt-1 text-charcoal">
-                  {lastQA.answer || "Thinking of an answer…"}
+            {qaHistory.length > 0 && (
+              <div className="mt-4 max-h-64 space-y-3 overflow-y-auto rounded-2xl bg-background p-3 text-sm">
+                <p className="text-xs font-medium text-muted">
+                  🎙️ Ask anything related to this story — and keep going, like a real conversation.
                 </p>
+                {qaHistory.map((qa, i) => (
+                  <div key={i}>
+                    <p className="font-semibold text-navy">You asked: {qa.question}</p>
+                    <p className="mt-1 text-charcoal">{qa.answer || "Thinking of an answer…"}</p>
+                  </div>
+                ))}
               </div>
             )}
           </>

@@ -2,6 +2,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import type {
   AIProvider,
   ExplainerResult,
+  QAHistoryTurn,
   QAStoryContext,
   QuizQuestion,
   QuizStoryInput,
@@ -16,6 +17,7 @@ import {
   QUIZ_SYSTEM_INSTRUCTION,
   buildQuizUserPrompt,
 } from "../prompt";
+import { withRetry } from "../retry";
 
 // The "-latest" alias names (e.g. "gemini-flash-lite-latest") only resolve on the
 // v1beta API surface; the @google/genai SDK calls stable v1, where models must be
@@ -30,25 +32,42 @@ const explainerResponseSchema = {
     sections: {
       type: Type.OBJECT,
       properties: {
+        summary: { type: Type.STRING },
         latestDevelopment: { type: Type.STRING },
         understandingSubject: { type: Type.STRING },
         historicalBackground: { type: Type.STRING },
         countriesInvolved: { type: Type.STRING },
-        importantPersonalities: { type: Type.STRING },
+        keyFigures: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              currentPosition: { type: Type.STRING },
+              importance: { type: Type.STRING },
+              significance: { type: Type.STRING },
+              historicalContext: { type: Type.STRING },
+            },
+            required: ["name", "currentPosition", "importance", "significance", "historicalContext"],
+          },
+        },
         previousDevelopments: { type: Type.STRING },
         whatHappensNext: { type: Type.STRING },
         keyTerminology: { type: Type.STRING },
+        comprehensiveNotes: { type: Type.STRING },
         uncertaintyNote: { type: Type.STRING },
       },
       required: [
+        "summary",
         "latestDevelopment",
         "understandingSubject",
         "historicalBackground",
         "countriesInvolved",
-        "importantPersonalities",
+        "keyFigures",
         "previousDevelopments",
         "whatHappensNext",
         "keyTerminology",
+        "comprehensiveNotes",
         "uncertaintyNote",
       ],
     },
@@ -113,15 +132,17 @@ export class GeminiProvider implements AIProvider {
     articles: SourceArticleInput[],
     readingLevel: ReadingLevel = "standard"
   ): Promise<ExplainerResult> {
-    const response = await this.client.models.generateContent({
-      model: this.model,
-      contents: buildExplainerUserPrompt(clusterTitle, articles, readingLevel),
-      config: {
-        systemInstruction: explainerSystemInstructionFor(readingLevel),
-        responseMimeType: "application/json",
-        responseSchema: explainerResponseSchema,
-      },
-    });
+    const response = await withRetry(() =>
+      this.client.models.generateContent({
+        model: this.model,
+        contents: buildExplainerUserPrompt(clusterTitle, articles, readingLevel),
+        config: {
+          systemInstruction: explainerSystemInstructionFor(readingLevel),
+          responseMimeType: "application/json",
+          responseSchema: explainerResponseSchema,
+        },
+      })
+    );
 
     const text = response.text;
     if (!text) throw new Error("Gemini returned an empty response for the explainer request.");
@@ -129,12 +150,14 @@ export class GeminiProvider implements AIProvider {
     return JSON.parse(text) as ExplainerResult;
   }
 
-  async answerQuestion(question: string, story: QAStoryContext): Promise<string> {
-    const response = await this.client.models.generateContent({
-      model: this.model,
-      contents: buildQAUserPrompt(question, story.title, story.summary),
-      config: { systemInstruction: QA_SYSTEM_INSTRUCTION },
-    });
+  async answerQuestion(question: string, story: QAStoryContext, history?: QAHistoryTurn[]): Promise<string> {
+    const response = await withRetry(() =>
+      this.client.models.generateContent({
+        model: this.model,
+        contents: buildQAUserPrompt(question, story.title, story.summary, story.details, history),
+        config: { systemInstruction: QA_SYSTEM_INSTRUCTION },
+      })
+    );
 
     const text = response.text;
     if (!text) throw new Error("Gemini returned an empty response for the Q&A request.");
@@ -142,15 +165,17 @@ export class GeminiProvider implements AIProvider {
   }
 
   async generateQuiz(stories: QuizStoryInput[], count = 5): Promise<QuizQuestion[]> {
-    const response = await this.client.models.generateContent({
-      model: this.model,
-      contents: buildQuizUserPrompt(stories, count),
-      config: {
-        systemInstruction: QUIZ_SYSTEM_INSTRUCTION,
-        responseMimeType: "application/json",
-        responseSchema: quizResponseSchema,
-      },
-    });
+    const response = await withRetry(() =>
+      this.client.models.generateContent({
+        model: this.model,
+        contents: buildQuizUserPrompt(stories, count),
+        config: {
+          systemInstruction: QUIZ_SYSTEM_INSTRUCTION,
+          responseMimeType: "application/json",
+          responseSchema: quizResponseSchema,
+        },
+      })
+    );
 
     const text = response.text;
     if (!text) throw new Error("Gemini returned an empty response for the quiz request.");

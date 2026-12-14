@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
+import type { ExplainerSections as Sections } from "@/lib/ai/types";
 
 type ReadingLevel = "simple" | "standard" | "deep";
 
@@ -10,18 +11,6 @@ const LEVELS: { value: ReadingLevel; label: string; emoji: string }[] = [
   { value: "standard", label: "Standard", emoji: "📘" },
   { value: "deep", label: "Deep dive", emoji: "🔬" },
 ];
-
-type Sections = {
-  latestDevelopment: string;
-  understandingSubject: string;
-  historicalBackground: string;
-  countriesInvolved: string;
-  importantPersonalities: string;
-  previousDevelopments: string;
-  whatHappensNext: string;
-  keyTerminology: string;
-  uncertaintyNote: string;
-};
 
 type Citation = { id: string; title: string; sourceName: string; url: string | null; type: string };
 
@@ -34,12 +23,13 @@ const CITATION_LABELS: Record<string, string> = {
   AI_ANALYSIS: "AI analysis",
 };
 
-const SECTION_ORDER: { key: keyof Sections; label: string }[] = [
+type StringSectionKey = Exclude<keyof Sections, "keyFigures">;
+
+const SECTION_ORDER: { key: StringSectionKey; label: string }[] = [
   { key: "latestDevelopment", label: "The Latest Development" },
   { key: "understandingSubject", label: "Understanding the Subject" },
   { key: "historicalBackground", label: "Historical Background" },
   { key: "countriesInvolved", label: "Countries Involved" },
-  { key: "importantPersonalities", label: "Important Personalities" },
   { key: "previousDevelopments", label: "Previous Developments" },
   { key: "keyTerminology", label: "Key Terminology" },
 ];
@@ -50,6 +40,7 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
   const [citations, setCitations] = useState<Citation[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -71,7 +62,10 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
     return () => {
       active = false;
     };
-  }, [clusterId, level]);
+    // retryCount deliberately re-runs the fetch for the SAME level — without it,
+    // clicking the already-selected level again after a transient error does nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clusterId, level, retryCount]);
 
   const levelToggle = (
     <div className="mb-6 inline-flex gap-1 rounded-full border-2 border-border bg-surface p-1">
@@ -109,9 +103,15 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
         {levelToggle}
         <div className="flex items-start gap-3 rounded-lg border border-accent/30 bg-accent-light p-4">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-accent" />
-          <div>
+          <div className="flex-1">
             <p className="text-sm font-medium text-accent">Explainer unavailable</p>
             <p className="text-sm text-charcoal">{error}</p>
+            <button
+              onClick={() => setRetryCount((n) => n + 1)}
+              className="mt-2 rounded-full border-2 border-accent px-3 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
+            >
+              Try again
+            </button>
           </div>
         </div>
       </div>
@@ -123,12 +123,46 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
   return (
     <div className="space-y-8">
       {levelToggle}
+
+      {sections.summary && (
+        <section className="rounded-2xl border-2 border-accent/30 bg-accent-light p-4">
+          <h3 className="font-display text-lg font-bold text-navy">Summary</h3>
+          <p className="mt-1 text-sm leading-relaxed text-charcoal">{sections.summary}</p>
+        </section>
+      )}
+
       {SECTION_ORDER.map(({ key, label }) => (
         <section key={key}>
           <h3 className="font-display text-xl font-bold text-navy">{label}</h3>
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-charcoal">{sections[key]}</p>
         </section>
       ))}
+
+      {sections.keyFigures && sections.keyFigures.length > 0 && (
+        <section>
+          <h3 className="font-display text-xl font-bold text-navy">Important Personalities</h3>
+          <div className="mt-3 space-y-3">
+            {sections.keyFigures.map((fig, i) => (
+              <div key={i} className="rounded-2xl border-2 border-border bg-surface p-4">
+                <p className="font-display text-base font-bold text-navy">{fig.name}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-accent">{fig.currentPosition}</p>
+                <p className="mt-2 text-sm text-charcoal">
+                  <span className="font-semibold">Why they matter here: </span>
+                  {fig.importance}
+                </p>
+                <p className="mt-1 text-sm text-charcoal">
+                  <span className="font-semibold">Significance: </span>
+                  {fig.significance}
+                </p>
+                <p className="mt-1 text-sm text-charcoal">
+                  <span className="font-semibold">Background: </span>
+                  {fig.historicalContext}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <h3 className="font-display text-xl font-bold text-navy">What Happens Next?</h3>
@@ -137,6 +171,15 @@ export function ExplainerPanel({ clusterId }: { clusterId: string }) {
         </p>
         <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-charcoal">{sections.whatHappensNext}</p>
       </section>
+
+      {sections.comprehensiveNotes && (
+        <section>
+          <h3 className="font-display text-xl font-bold text-navy">Comprehensive Notes</h3>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-charcoal">
+            {sections.comprehensiveNotes}
+          </p>
+        </section>
+      )}
 
       {sections.uncertaintyNote && (
         <section className="rounded-lg border border-border bg-background p-4">

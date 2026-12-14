@@ -15,15 +15,27 @@ export type ExplainerCitation = {
     | "AI_ANALYSIS";
 };
 
+// One person or organisation named in the sources, profiled beyond just "who they
+// are in this story" — current position, why they matter, and the background behind them.
+export type ExplainerKeyFigure = {
+  name: string;
+  currentPosition: string; // their current real-world title/role
+  importance: string; // why they matter to THIS story specifically
+  significance: string; // their broader significance/influence beyond this story
+  historicalContext: string; // relevant background on them, grounded in the sources
+};
+
 export type ExplainerSections = {
+  summary: string; // 2-3 sentence TL;DR of the whole explainer
   latestDevelopment: string; // what/when/where/who/why, grounded only in the given sources
   understandingSubject: string; // background on the subject the story is about
   historicalBackground: string; // context leading up to this
   countriesInvolved: string; // interests/positions of countries involved
-  importantPersonalities: string; // relevant leaders/figures named in the sources
+  keyFigures: ExplainerKeyFigure[]; // people/organisations named in the sources, profiled — empty array if none
   previousDevelopments: string; // links this story to earlier related events, if evident from sources
   whatHappensNext: string; // clearly-labelled analysis/scenarios, not fact
   keyTerminology: string; // plain-English glossary of terms used above
+  comprehensiveNotes: string; // longer-form, detailed notes pulling together everything in the sources
   uncertaintyNote: string; // what the given sources do NOT establish, if anything
 };
 
@@ -44,6 +56,14 @@ export type SourceArticleInput = {
 export type QAStoryContext = {
   title: string;
   summary: string;
+  // Optional richer grounding (e.g. a cached explainer's sections, flattened to text)
+  // the Q&A can draw on beyond the bare summary, when it's already been generated.
+  details?: string;
+};
+
+export type QAHistoryTurn = {
+  question: string;
+  answer: string;
 };
 
 // "simple" = plain-English, shorter, for a younger/first-time reader.
@@ -72,8 +92,10 @@ export interface AIProvider {
     readingLevel?: ReadingLevel
   ): Promise<ExplainerResult>;
   // Spoken-style follow-up Q&A for the Audio tab's voice participation feature —
-  // a short, conversational answer grounded only in the given story context.
-  answerQuestion(question: string, story: QAStoryContext): Promise<string>;
+  // a conversational, podcast-style answer grounded in the given story context, but
+  // free to bring in related background/analysis like a knowledgeable host would.
+  // `history` is the prior turns of this same listening session, for continuity.
+  answerQuestion(question: string, story: QAStoryContext, history?: QAHistoryTurn[]): Promise<string>;
   // Daily current-affairs quiz generated from that day's top stories.
   generateQuiz(stories: QuizStoryInput[], count?: number): Promise<QuizQuestion[]>;
 }

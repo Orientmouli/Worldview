@@ -80,6 +80,10 @@ model UserProfile {
   userId        String   @unique
   interests     String[] @default([])
   dashboardConfig Json   @default("{}")
+  // Each signed-in user picks their own color theme (independent of light/dark mode,
+  // which stays a per-browser next-themes preference). Null = not chosen yet — the
+  // user is prompted once on their next visit.
+  themeColor    String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -212,7 +216,7 @@ model NewsExplanation {
   // "simple" | "standard" | "deep" — cached separately per reading-level so each is
   // generated once, same free-tier-friendly caching strategy as the base explainer.
   readingLevel String  @default("standard")
-  sections    Json     // { latestDevelopment, understandingSubject, historicalBackground, countriesInvolved, importantPersonalities, previousDevelopments, whatHappensNext, keyTerminology }
+  sections    Json     // ExplainerSections (lib/ai/types.ts): summary, latestDevelopment, understandingSubject, historicalBackground, countriesInvolved, keyFigures[], previousDevelopments, whatHappensNext, keyTerminology, comprehensiveNotes, uncertaintyNote
   modelProvider String // "gemini" | "anthropic" | "openai" — whichever AI_PROVIDER generated this cached copy
   modelName     String
   generatedAt DateTime @default(now())

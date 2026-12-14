@@ -4,10 +4,17 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { getUserAchievements } from "@/lib/activity";
 import { PushSubscribeToggle } from "@/components/push-subscribe-toggle";
+import { ThemePicker } from "@/components/theme-picker";
+import { isThemeColorValue } from "@/lib/theme-colors";
 
 export default async function AccountPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
+
+  const profile = await db.userProfile.findUnique({
+    where: { userId: session.user.id },
+    select: { themeColor: true },
+  });
 
   const [savedArticles, savedTopics, history, achievements] = await Promise.all([
     db.savedArticle.findMany({ where: { userId: session.user.id }, include: { cluster: true }, orderBy: { savedAt: "desc" } }),
@@ -64,6 +71,17 @@ export default async function AccountPage() {
 
         <div className="mt-6 border-t border-border pt-4">
           <PushSubscribeToggle />
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-bold text-navy">Your theme</h2>
+        <p className="mt-1 text-sm text-muted">Pick the colors you see across the whole app — just for you.</p>
+        <div className="mt-3">
+          <ThemePicker
+            mode="inline"
+            currentTheme={isThemeColorValue(profile?.themeColor) ? profile.themeColor : null}
+          />
         </div>
       </section>
 
